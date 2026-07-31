@@ -124,11 +124,12 @@ async def admin_reply(message: Message):
         user_id = int( reply_text.split("🆔 ID: <code>")[1].split("</code>")[0] )
 
         await bot.send_message(
-            user_id,
-            f"💬 <b>Admin javobi:</b>
+    user_id,
+    f"""💬 <b>Admin javobi:</b>
 
-{message.text}"
-        )
+{message.text}
+"""
+)
 
         await message.reply("✅ Javob foydalanuvchiga yuborildi.")
 

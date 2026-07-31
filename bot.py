@@ -30,11 +30,10 @@ async def start(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
         "👋 <b>Assalomu alaykum!</b>\n\n"
-        "Botimizga xush kelibsiz.\n\n"
-        "⚠️ Telegram akkauntingiz spam chekloviga tushgan bo'lsa, "
-        "yordam berishimiz mumkin.\n\n"
-        "📩 Iltimos, Telegram username'ingizni yuboring.\n"
-        "Masalan: @username"
+        "⚠️ Telegram akkauntingiz spam chekloviga tushganidan afsusdamiz, "
+        "Sizni akkauntingizni spamdan chiqarishga yordam beramiz.\n\n"
+        "📩 Iltimos, Adminga username'ingizni yuboring.\n"
+        "Shundagina Admin aiz bilan bog'lana oladi"
     )
     await state.set_state(Form.username)
 
@@ -51,7 +50,7 @@ async def get_username(message: Message, state: FSMContext):
     )
 
     await message.answer(
-        "📨 Murojaatingiz rostdan ham adminga yuborilsinmi?",
+        "📨 Murojaat Habaringizni adminga yubormoqchimisiz?",
         reply_markup=keyboard
     )
 

@@ -18,6 +18,7 @@ bot = Bot(
     token=BOT_TOKEN,
     default=DefaultBotProperties(parse_mode=ParseMode.HTML)
 )
+
 dp = Dispatcher()
 
 
@@ -25,16 +26,22 @@ class Form(StatesGroup):
     username = State()
 
 
+# Foydalanuvchi ID larini vaqtincha saqlash
+users = {}
+
+
 @dp.message(CommandStart())
 async def start(message: Message, state: FSMContext):
     await state.clear()
+
     await message.answer(
         "👋 <b>Assalomu alaykum!</b>\n\n"
-        "⚠️ Telegram akkauntingiz spam chekloviga tushganidan afsusdamiz, "
-        "Sizni akkauntingizni spamdan chiqarishga yordam beramiz.\n\n"
-        "📩 Iltimos, Adminga username'ingizni yuboring.\n"
-        "Shundagina Admin aiz bilan bog'lana oladi"
+        "⚠️ Telegram akkauntingiz spam chekloviga tushganidan afsusdamiz.\n\n"
+        "Biz sizni spamdan chiqarishga yordam beramiz.\n\n"
+        "📩 Iltimos, Telegram username'ingizni yuboring.\n"
+        "Masalan: <code>@username</code>"
     )
+
     await state.set_state(Form.username)
 
 
@@ -50,7 +57,7 @@ async def get_username(message: Message, state: FSMContext):
     )
 
     await message.answer(
-        "📨 Murojaat Habaringizni adminga yubormoqchimisiz?",
+        "📨 Murojaatingizni adminga yuborishni tasdiqlaysizmi?",
         reply_markup=keyboard
     )
 
@@ -58,17 +65,37 @@ async def get_username(message: Message, state: FSMContext):
 @dp.callback_query(F.data == "yes")
 async def yes(callback: CallbackQuery, state: FSMContext):
     data = await state.get_data()
-    username = data["username"]
+
+    username_text = data["username"]
+
+    full_name = callback.from_user.full_name
+    tg_username = (
+        f"@{callback.from_user.username}"
+        if callback.from_user.username
+        else "Mavjud emas"
+    )
+
+    user_id = callback.from_user.id
+
+    users[user_id] = True
 
     await bot.send_message(
         ADMIN_ID,
-        f"📩 <b>Yangi murojaat!</b>\n\n"
-        f"👤 Username: {username}"
+        f"""📩 <b>Yangi murojaat!</b>
+
+👤 Ism: {full_name}
+🔗 Username: {tg_username}
+🆔 ID: <code>{user_id}</code>
+
+📨 Foydalanuvchi yuborgan:
+
+{username_text}
+"""
     )
 
     await callback.message.edit_text(
-        "✅ Murojaatingiz muvaffaqiyatli yuborildi!\n\n"
-        "⏳ Tez orada adminlarimiz siz bilan bog'lanishadi."
+        "✅ Murojaatingiz yuborildi.\n\n"
+        "⏳ Admin tez orada siz bilan bog'lanadi."
     )
 
     await state.clear()
@@ -85,9 +112,32 @@ async def no(callback: CallbackQuery, state: FSMContext):
     )
 
     await callback.answer()
+    
+@dp.message(F.reply_to_message, F.from_user.id == ADMIN_ID)
+async def admin_reply(message: Message):
+    try:
+        reply_text = message.reply_to_message.text
+
+        if "🆔 ID:" not in reply_text:
+            return
+
+        user_id = int( reply_text.split("🆔 ID: <code>")[1].split("</code>")[0] )
+
+        await bot.send_message(
+            user_id,
+            f"💬 <b>Admin javobi:</b>
+
+{message.text}"
+        )
+
+        await message.reply("✅ Javob foydalanuvchiga yuborildi.")
+
+    except Exception as e:
+        await message.reply(f"❌ Xatolik: {e}")
 
 
 async def main():
+    print("Bot ishga tushdi...")
     await dp.start_polling(bot)
 
 
